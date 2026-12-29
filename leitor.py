@@ -30,17 +30,20 @@ def coluna(i):
     return col
 
 def ler(data, is_csv):
-    grupos = {}
-    def incluir(aba, celula, valor):
-        valor = valor.strip()
+    abas = {}
+    def incluir(aba, celula, conteudo, alvo=""):
+        ref = re.fullmatch(r'([A-Z]+)([0-9]+)', celula)
+        if not ref or not (conteudo or alvo):
+            return
+        col, linha = ref.groups()
+        tabela = abas.setdefault(aba, {"dados": {}, "links": {}})
+        tabela["dados"].setdefault(linha, {})[col] = conteudo or alvo
+        valor = (alvo or conteudo).strip()
         formula = re.match(r'^=?(?:HYPERLINK|HIPERLINK)\s*\(\s*"([^"]+)"\s*[,;)]', valor, re.I)
         if formula:
             valor = formula[1]
         if re.fullmatch(r'https?://[^\s]+', valor, re.I):
-            col = re.match('[A-Z]+', celula)
-            if col:
-                grupo = grupos.setdefault(f"{aba} · Coluna {col[0]}", {})
-                grupo.setdefault(valor, celula)
+            tabela["links"].setdefault(col, {})[linha] = valor
     if is_csv:
         try:
             s = data.decode("utf-8-sig")
@@ -79,8 +82,10 @@ def ler(data, is_csv):
                         value = strings[int(value)]
                     elif c.get("t") == "inlineStr":
                         value = texto(c)
-                    incluir(sheet.get("name"), ref, links.pop(ref, "") or c.findtext("{*}f") or value)
+                    formula = c.findtext("{*}f") or ""
+                    target = links.pop(ref, "") or (formula if re.match(r'^(?:HYPERLINK|HIPERLINK)\s*\(', formula, re.I) else "")
+                    incluir(sheet.get("name"), ref, value or ("="+formula if formula else ""), target)
                 for ref, url in links.items():
                     incluir(sheet.get("name"), ref, url)
-    return json.dumps(grupos)
+    return json.dumps(abas, ensure_ascii=False)
 

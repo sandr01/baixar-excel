@@ -1,5 +1,5 @@
 importScripts("vendor/pyodide.js");
-const runtime = Promise.all([loadPyodide({indexURL:new URL("vendor/",location.href).href}),fetch("leitor.py").then(r=>r.text())]);
+const runtime = Promise.all([loadPyodide({indexURL:new URL("vendor/",location.href).href}),fetch("leitor.py?v=4").then(r=>r.text())]);
 onmessage = async ({data})=>{
   try {
     const [py,src] = await runtime;

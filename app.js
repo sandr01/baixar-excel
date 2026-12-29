@@ -5,7 +5,10 @@ $('help').onclick = () => document.querySelector('dialog').showModal()
 $('theme').onclick = () => document.documentElement.classList.toggle('dark')
 $('choose').onclick = () => $('file').click()
 $('file').onchange = () => read($('file').files[0])
-$('demo').onclick = () => read(new File([['itens.csv','leia-me.txt'].map(x=>new URL('exemplo/'+x, location.href).href).join('\n')], 'Exemplo.csv'))
+$('demo').onclick = () => {
+  const csv=['Arquivo;Formato;Link',...['itens.csv','leia-me.txt'].map(x=>[x,x.split('.')[1].toUpperCase(),new URL('exemplo/'+x,location.href).href].join(';'))]
+  read(new File([csv.join('\n')],'Exemplo.csv'))
+}
 $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over') }
 $('drop').ondragleave = () => $('drop').classList.remove('over')
 $('drop').ondrop = e => {
@@ -26,24 +29,29 @@ function read(file) {
     $('choose').disabled = $('demo').disabled = false
     if (!data) return say('Não foi possível ler a planilha. Confira a conexão, o tamanho e se o arquivo tem senha.')
     groups = data
-    $('group').replaceChildren()
-    for(const [k,v] of Object.entries(groups)){
-      for(const url of Object.keys(v)){
-        try {
-          const u = new URL(url)
-          if (u.username || u.password) delete v[url]
-        } catch { delete v[url] }
+    $('sheet').replaceChildren()
+    for(const [name,table] of Object.entries(groups)){
+      table.cols=[...new Set(Object.values(table.dados).flatMap(row=>Object.keys(row)))].sort((a,b)=>a.length-b.length||a.localeCompare(b))
+      table.lines=Object.keys(table.dados)
+      for(const [col,links] of Object.entries(table.links)){
+        for(const [line,url] of Object.entries(links)){
+          try{
+            const u=new URL(url)
+            if(u.username||u.password||!['http:','https:'].includes(u.protocol)) delete links[line]
+          }catch{delete links[line]}
+        }
+        if(!Object.keys(links).length) delete table.links[col]
       }
-      const n = Object.keys(v).length
-      if(n) $('group').add(new Option(k+' ('+n+')', k))
+      $('sheet').add(new Option(name,name))
     }
-    if (!$('group').length) return say('Nenhum link HTTP ou HTTPS encontrado nas abas visíveis.')
+    if(!$('sheet').length) return say('Nenhuma célula preenchida nas abas visíveis.')
+    $('sheet').value=Object.keys(groups).find(k=>Object.keys(groups[k].links).length)||$('sheet').value
     $('start').hidden=true
     $('work').hidden=false
     $('name').textContent=file.name
-    render()
+    selectSheet()
   }
-  worker = new Worker('worker.js')
+  worker = new Worker('worker.js?v=4')
   worker.onmessage = e=>finish(e.data)
   worker.onerror = ()=>finish(null)
   file.arrayBuffer().then(buffer=>worker.postMessage({buffer,csv:/\.csv$/i.test(file.name)},[buffer])).catch(()=>finish(null))
@@ -60,55 +68,119 @@ $('reset').onclick = ()=>{
   $('start').hidden=false
   $('work').hidden=true
   $('list').replaceChildren()
-  groups=rows=null
+  byUrl.clear();groups=rows=null
   say('')
 }
 function count(){
-  const n=rows.filter(r=>r.box.checked).length
+  const n=rows.filter(r=>r.checked).length
   $('count').textContent=n+' de '+rows.length+' selecionados'
-  $('all').checked=n===rows.length
+  $('all').checked=n>0 && n===rows.length
+  $('all').disabled=!rows.length
   $('all').indeterminate=n>0 && n<rows.length
   $('go').disabled=!n
   $('export').disabled=!n
 }
 $('export').onclick=()=>{
-  const urls=rows.filter(r=>r.box.checked).map(r=>r.url)
+  const urls=rows.filter(r=>r.checked).map(r=>r.url)
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([urls.join('\r\n')],{type:'text/plain'}))
   a.download='links.txt'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-$('all').onchange=()=>{rows.forEach(r=>r.box.checked=$('all').checked);count()}
+$('all').onchange=()=>{rows.forEach(r=>r.checked=$('all').checked);draw();count()}
+let page=0, byUrl=new Map()
+const pageSize=50
+const current=()=>groups[$('sheet').value]
+$('sheet').onchange=selectSheet
+function selectSheet(){
+  $('group').replaceChildren()
+  const table=current()
+  for(const col of table.cols){
+    if(table.links[col]) $('group').add(new Option('Coluna '+col,col))
+  }
+  if(!$('group').length) $('group').add(new Option('Sem links',''))
+  render()
+}
 $('group').onchange=render
 function render(){
   clearZip()
   $('result').append($('status'),$('manual'))
-  say('')
   $('progress').hidden=true
-  $('list').replaceChildren()
-  rows=Object.entries(groups[$('group').value]).map(([url,cell])=>{
-    const row=document.createElement('div'), box=document.createElement('input')
-    const a=document.createElement('a'), status=document.createElement('span')
-    row.className='row'
-    box.type='checkbox'
-    box.checked=true
-    box.setAttribute('aria-label','Incluir '+cell)
-    box.onchange=count
-    a.href=url
-    a.textContent=a.title=new URL(url).href
-    a.target='_blank'
-    a.rel='noopener noreferrer'
-    status.textContent='Pendente'
-    row.append(box,cell,a,status)
-    $('list').append(row)
-    return {box,url,status,cell}
-  })
+  const col=$('group').value
+  byUrl.clear()
+  for(const [line,url] of Object.entries(current().links[col]||{})){
+    if(!byUrl.has(url)) byUrl.set(url,{cell:col+line,url,checked:true,status:'Pendente'})
+  }
+  rows=[...byUrl.values()]
+  say(rows.length?'':'Esta aba não contém links HTTP ou HTTPS válidos.')
+  page=0
+  draw()
   count()
+}
+$('prev').onclick=()=>{page--;draw()}
+$('next').onclick=()=>{page++;draw()}
+function draw(){
+  for(const task of rows) task.label=null
+  const {cols,lines,dados,links}=current()
+  const col=$('group').value
+  const table=document.createElement('table')
+  const head=table.createTHead().insertRow()
+  for(const title of ['Linha','Download',...cols]){
+    const th=document.createElement('th')
+    th.textContent=title
+    th.scope='col'
+    if(title===col) th.className='active'
+    head.append(th)
+  }
+  const body=table.createTBody()
+  for(const line of lines.slice(page*pageSize,(page+1)*pageSize)){
+    const tr=body.insertRow()
+    tr.insertCell().textContent=line
+    const state=tr.insertCell()
+    const task=byUrl.get(links[col]?.[line])
+    if(task){
+      if(task.cell===col+line){
+        const box=document.createElement('input')
+        box.type='checkbox'
+        box.checked=task.checked
+        box.setAttribute('aria-label','Incluir '+task.cell)
+        box.onchange=()=>{task.checked=box.checked;count()}
+        const label=document.createElement('span')
+        label.textContent=task.status
+        task.label=label
+        state.append(box,label)
+      }else state.textContent='Repetido em '+task.cell
+    }
+    for(const key of cols){
+      const td=tr.insertCell()
+      if(key===col) td.className='active'
+      const value=dados[line][key]||''
+      const url=links[key]?.[line]
+      if(!url){td.textContent=value;continue}
+      const a=document.createElement('a')
+      a.href=a.title=url
+      a.textContent=value.startsWith('=')?url:value
+      a.target='_blank'
+      a.rel='noopener noreferrer'
+      td.append(a)
+      if(a.textContent!==url) td.append(document.createElement('br'),new URL(url).hostname)
+    }
+  }
+  $('list').replaceChildren(table)
+  $('list').scrollTop=0
+  $('pages').hidden=lines.length<=pageSize
+  $('prev').disabled=page===0
+  $('next').disabled=(page+1)*pageSize>=lines.length
+  $('page').textContent=(page+1)+' / '+Math.ceil(lines.length/pageSize)
+}
+function update(r,value){
+  r.status=value
+  if(r.label) r.label.textContent=value
 }
 $('go').onclick=async()=>{
   clearZip()
-  const tasks=rows.filter(r=>r.box.checked)
+  const tasks=rows.filter(r=>r.checked)
   const controls=document.querySelectorAll('#work input,#work select,#work button')
   controls.forEach(c=>c.disabled=true)
   const progress=$('progress')
@@ -121,7 +193,7 @@ $('go').onclick=async()=>{
   async function next(){
     while(index<tasks.length){
       const r=tasks[index++]
-      r.status.textContent='Baixando…'
+      update(r,'Baixando…')
       let size=0, reader
       try{
         const response=await fetch(r.url,{credentials:'omit',signal:AbortSignal.timeout(60000)})
@@ -136,7 +208,7 @@ $('go').onclick=async()=>{
           total+=value.length
           size+=value.length
           chunks.push(value)
-          r.status.textContent=Math.ceil(size/1024)+' KB'
+          update(r,Math.ceil(size/1024)+' KB')
         }
         if(!size) throw 'Arquivo vazio'
         let name=new URL(response.url).pathname.split('/').pop()||'arquivo'
@@ -145,11 +217,11 @@ $('go').onclick=async()=>{
         try{name=decodeURIComponent(name)}catch{}
         name=name.replace(/[^\p{L}\p{N}_. -]/gu,'_').slice(-130)
         files[r.cell+'-'+name]=new Uint8Array(await new Blob(chunks).arrayBuffer())
-        r.status.textContent='Incluído'
+        update(r,'Incluído')
       }catch(err){
         total-=size
         reader?.cancel().catch(()=>{})
-        r.status.textContent=typeof err==='string'?err:err.name==='TimeoutError'?'Tempo esgotado':'Falha de acesso'
+        update(r,typeof err==='string'?err:err.name==='TimeoutError'?'Tempo esgotado':'Falha de acesso')
       }
       progress.value++
       say(progress.value===tasks.length?'Montando ZIP…':progress.value+' de '+tasks.length+' processados. Aguardando os próximos arquivos…')
@@ -164,7 +236,7 @@ $('go').onclick=async()=>{
     a.hidden=false
     a.click()
     say(n+' de '+tasks.length+' no ZIP.'+(n<tasks.length?' As falhas ficaram selecionadas para nova tentativa.':''))
-    for(const r of tasks) if(r.status.textContent==='Incluído') r.box.checked=false
+    for(const r of tasks) if(r.status==='Incluído') r.checked=false
   }catch{ say('Falha ao gerar o ZIP. Tente selecionar menos arquivos.') }
-  finally{controls.forEach(c=>c.disabled=false);count()}
+  finally{controls.forEach(c=>c.disabled=false);draw();count()}
 }

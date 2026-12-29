@@ -34,9 +34,19 @@ select{max-width:100%;background:var(--tint);color:var(--ink)}
 input,progress{accent-color:#087555}
 progress{width:100%}
 input{width:17px;height:17px;vertical-align:middle}
-#list{max-height:45vh;overflow:auto}
-.row{border-top:1px solid var(--line);padding:14px 0;font-size:14px}
-.row a{color:var(--accent);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.row span{font-size:13px;max-width:35%;color:var(--muted)}
+main.wrap:has(#work:not([hidden])){width:min(96%,1500px)}
+#list{max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-spacing:0;width:100%;font-size:14px;text-align:left}
+td,th{padding:10px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);max-width:360px;min-width:95px;overflow-wrap:anywhere;white-space:pre-wrap}
+th{position:sticky;top:0;background:var(--bg);z-index:1}
+td:first-child,th:first-child{min-width:60px;color:var(--muted)}
+td:nth-child(2){min-width:160px;font-size:13px}
+td input{margin-right:8px}
+td a{color:var(--accent)}
+.active{background:var(--tint);min-width:240px}
+th.active{background:#087555;color:white}
+tbody tr:hover{background:var(--bg)}
+#pages{text-align:center}
+#work label{max-width:100%}
 #work p{font-size:14px}
 @media(max-width:540px){#start p{font-size:16px}.bar{font-size:14px}button{padding:12px}.row{gap:5px}footer{font-size:12px}}
