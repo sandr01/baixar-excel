@@ -48,7 +48,14 @@ function read(file) {
   worker.onerror = ()=>finish(null)
   file.arrayBuffer().then(buffer=>worker.postMessage({buffer,csv:/\.csv$/i.test(file.name)},[buffer])).catch(()=>finish(null))
 }
+function clearZip(){
+  const a=$('saveZip')
+  if(a.href) URL.revokeObjectURL(a.href)
+  a.removeAttribute('href')
+  a.hidden=true
+}
 $('reset').onclick = ()=>{
+  clearZip()
   $('start').hidden=false
   $('work').hidden=true
   $('list').replaceChildren()
@@ -74,6 +81,7 @@ $('export').onclick=()=>{
 $('all').onchange=()=>{rows.forEach(r=>r.box.checked=$('all').checked);count()}
 $('group').onchange=render
 function render(){
+  clearZip()
   say('')
   $('progress').hidden=true
   $('list').replaceChildren()
@@ -97,6 +105,7 @@ function render(){
   count()
 }
 $('go').onclick=async()=>{
+  clearZip()
   const tasks=rows.filter(r=>r.box.checked)
   const controls=document.querySelectorAll('#work input,#work select,#work button')
   controls.forEach(c=>c.disabled=true)
@@ -147,11 +156,10 @@ $('go').onclick=async()=>{
     await Promise.all([next(),next(),next()])
     const n=Object.keys(files).length
     if(!n) return say('Nenhum arquivo baixado. Use os links da lista para abrir os sites.')
-    const a=document.createElement('a')
+    const a=$('saveZip')
     a.href=URL.createObjectURL(new Blob([fflate.zipSync(files,{level:0})],{type:'application/zip'}))
-    a.download='lote.zip'
+    a.hidden=false
     a.click()
-    setTimeout(()=>URL.revokeObjectURL(a.href),60000)
     say(n+' de '+tasks.length+' no ZIP.'+(n<tasks.length?' As falhas ficaram selecionadas para nova tentativa.':''))
     for(const r of tasks) if(r.status.textContent==='Incluído') r.box.checked=false
   }catch{ say('Falha ao gerar o ZIP. Tente selecionar menos arquivos.') }
