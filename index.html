@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Lote • Downloads do Excel</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap"><strong><svg viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="12" fill="#087555"/><path d="M20 8v17m-7-7 7 7 7-7M10 26v5h20v-5" stroke="white" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>Lote</strong><div><button class="plain" id="help">Como funciona?</button><button class="plain" id="theme" aria-label="Alternar tema">◐</button></div></div></header>
+<main class="wrap">
+<section id="start">
+<h1>Da planilha ao <em>ZIP.</em></h1>
+<p>Escolha uma coluna de links e baixe vários arquivos de uma só vez.</p>
+<div id="drop">
+<svg width="138" height="112" viewBox="0 0 150 120" aria-hidden="true">
+<ellipse cx="76" cy="107" rx="57" ry="6" fill="#128061" opacity=".12"/>
+<g stroke="#074936" stroke-width="2.4" stroke-linejoin="round">
+<path d="M22 91V35Q22 29 28 29H58L66 38H124Q130 38 130 44V93Z" fill="#2eb184"/>
+<g transform="rotate(10 81 48)"><rect x="56" y="10" width="57" height="74" rx="5" fill="white"/>
+<path d="M65 21H103V31H65Z" fill="#67dbac"/><path d="M65 31V54H103V31M65 42H103M78 31V54M91 31V54" fill="none" stroke-width="1.5"/></g>
+<path d="M20 52H124Q132 52 130 60L123 98Q122 104 115 104H31Q25 104 24 98L14 60Q12 52 20 52Z" fill="#92efc2"/>
+<path d="M72 66V89M62 79L72 89 82 79" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M18 10v14M11 17h14M134 20v10M129 25h10" stroke="#14a172" stroke-linecap="round"/></g></svg>
+<h2>Arraste sua planilha aqui</h2>
+<small>XLSX, XLSM ou CSV &nbsp; · &nbsp; Até 10 MB</small>
+<input type="file" id="file" accept=".xlsx,.xlsm,.csv" hidden>
+<button id="choose">Selecionar planilha</button>
+</div>
+<button class="plain" id="demo">Experimentar com um exemplo →</button>
+</section>
+<section hidden id="work">
+<h2 id="name"></h2><div class="bar"><select id="group" aria-label="Aba e coluna"></select><button id="reset" class="plain">Trocar planilha</button></div>
+<div class="bar"><label><input type="checkbox" id="all"> <span id="count"></span></label><button id="go">Baixar ZIP</button></div>
+<progress hidden id="progress"></progress><div id="list"></div>
+<button class="plain" id="export">Salvar links selecionados em TXT</button>
+<p>Confira os endereços antes de baixar. Se um site bloquear o acesso, clique no link para abri-lo diretamente.</p>
+</section>
+<p id="status" role="status"></p>
+<footer><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 1l7 3v6q0 5-7 9-7-4-7-9V4zM5 9l3 3 5-5"/></svg>Sua planilha é lida apenas neste dispositivo.</footer>
+</main>
+<dialog><h2>Como funciona?</h2><p>1. Selecione uma planilha com um link por célula. Na primeira vez, o navegador carrega o Python.</p><p>2. Escolha a aba e a coluna. Links repetidos aparecem uma única vez na coluna.</p><p>3. Confira os sites e clique em Baixar ZIP. Os pedidos vão diretamente aos sites dos arquivos, sem usar seu login.</p><p>Alguns sites impedem o acesso por outras páginas. Abra esses links individualmente. Para lotes acima de 150 MB, divida a seleção.</p><form method="dialog"><button>Entendi</button></form></dialog>
+<script src="vendor/fflate.js"></script><script src="app.js"></script>
+</html>
