@@ -68,6 +68,8 @@ $('reset').onclick = ()=>{
   $('start').hidden=false
   $('work').hidden=true
   $('list').replaceChildren()
+  $('search').value=''
+  lines=[]
   byUrl.clear();groups=rows=null
   say('')
 }
@@ -89,11 +91,12 @@ $('export').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 $('all').onchange=()=>{rows.forEach(r=>r.checked=$('all').checked);draw();count()}
-let page=0, byUrl=new Map()
+let page=0, lines=[], byUrl=new Map()
 const pageSize=50
 const current=()=>groups[$('sheet').value]
 $('sheet').onchange=selectSheet
 function selectSheet(){
+  $('search').value=''
   $('group').replaceChildren()
   const table=current()
   for(const col of table.cols){
@@ -112,8 +115,28 @@ function render(){
   for(const [line,url] of Object.entries(current().links[col]||{})){
     if(!byUrl.has(url)) byUrl.set(url,{cell:col+line,url,checked:true,status:'Pendente'})
   }
-  rows=[...byUrl.values()]
-  say(rows.length?'':'Esta aba não contém links HTTP ou HTTPS válidos.')
+  filterRows()
+}
+const normalize=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+$('search').oninput=()=>{clearZip();filterRows()}
+function filterRows(){
+  const {dados,links,lines:allLines}=current()
+  const col=$('group').value
+  const query=normalize($('search').value.trim())
+  lines=query?allLines.filter(i=>Object.values(dados[i]).some(v=>normalize(v).includes(query))):allLines
+  const visible=new Map()
+  for(const i of lines){
+    const url=links[col]?.[i]
+    if(url && !visible.has(url)){
+      const task=byUrl.get(url)
+      task.cell=col+i
+      visible.set(url,task)
+    }
+  }
+  rows=[...visible.values()]
+  $('matches').textContent=lines.length+' de '+allLines.length+' linhas'+(query?' · Só os resultados entram no download':'')
+  say(!lines.length?'Nenhuma linha encontrada.':!col?'Esta aba não contém links HTTP ou HTTPS válidos.':!rows.length?'Nenhum link nesta coluna para a pesquisa.':'')
+  $('progress').hidden=true
   page=0
   draw()
   count()
@@ -122,7 +145,7 @@ $('prev').onclick=()=>{page--;draw()}
 $('next').onclick=()=>{page++;draw()}
 function draw(){
   for(const task of rows) task.label=null
-  const {cols,lines,dados,links}=current()
+  const {cols,dados,links}=current()
   const col=$('group').value
   const table=document.createElement('table')
   const head=table.createTHead().insertRow()

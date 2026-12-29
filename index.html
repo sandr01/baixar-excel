@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Lote • Downloads do Excel</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <header><div class="wrap"><strong><svg viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="12" fill="#087555"/><path d="M20 8v17m-7-7 7 7 7-7M10 26v5h20v-5" stroke="white" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>Lote</strong><div><button class="plain" id="help">Como funciona?</button><button class="plain" id="theme" aria-label="Alternar tema">◐</button></div></div></header>
 <main class="wrap">
 <section id="start">
@@ -29,6 +29,7 @@
 </section>
 <section hidden id="work">
 <h2 id="name"></h2><div class="bar"><label>Aba <select id="sheet"></select></label><label>Links para baixar <select id="group"></select></label><button id="reset" class="plain">Trocar planilha</button></div>
+<div class="search"><input type="search" id="search" aria-label="Pesquisar em todas as colunas" placeholder="Pesquisar por nome ou outro dado…" autocomplete="off"><span id="matches" role="status"></span></div>
 <div class="bar"><label><input type="checkbox" id="all"> <span id="count"></span></label><button id="go">Baixar ZIP</button></div>
 <progress hidden id="progress"></progress><div id="result"></div><div id="list"></div>
 <div id="pages" hidden><button class="plain" id="prev">← Anterior</button><span id="page"></span><button class="plain" id="next">Próxima →</button></div>
@@ -40,5 +41,5 @@
 <footer><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 1l7 3v6q0 5-7 9-7-4-7-9V4zM5 9l3 3 5-5"/></svg>Sua planilha é lida apenas neste dispositivo.</footer>
 </main>
 <dialog><h2>Como funciona?</h2><p>1. Selecione uma planilha com um link por célula. Na primeira vez, o navegador carrega o Python.</p><p>2. Escolha a aba e a coluna. Confira todas as colunas da aba. Links repetidos são baixados uma única vez por coluna.</p><p>3. Confira os sites e clique em Baixar ZIP. Os pedidos vão diretamente aos sites dos arquivos, sem usar seu login.</p><p>Alguns sites impedem o acesso por outras páginas. Abra esses links individualmente. Para lotes acima de 150 MB, divida a seleção.</p><form method="dialog"><button>Entendi</button></form></dialog>
-<script src="vendor/fflate.js"></script><script src="app.js?v=4"></script>
+<script src="vendor/fflate.js"></script><script src="app.js?v=5"></script>
 </html>

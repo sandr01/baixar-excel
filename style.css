@@ -34,6 +34,9 @@ select{max-width:100%;background:var(--tint);color:var(--ink)}
 input,progress{accent-color:#087555}
 progress{width:100%}
 input{width:17px;height:17px;vertical-align:middle}
+.search{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+#search{width:min(100%,520px);height:44px;padding:0 14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;font:inherit}
+#search:focus{outline:2px solid var(--accent)}
 main.wrap:has(#work:not([hidden])){width:min(96%,1500px)}
 #list{max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
 table{border-spacing:0;width:100%;font-size:14px;text-align:left}
