@@ -56,6 +56,7 @@ function clearZip(){
 }
 $('reset').onclick = ()=>{
   clearZip()
+  $('start').after($('status'))
   $('start').hidden=false
   $('work').hidden=true
   $('list').replaceChildren()
@@ -82,6 +83,7 @@ $('all').onchange=()=>{rows.forEach(r=>r.box.checked=$('all').checked);count()}
 $('group').onchange=render
 function render(){
   clearZip()
+  $('result').append($('status'),$('manual'))
   say('')
   $('progress').hidden=true
   $('list').replaceChildren()
@@ -113,7 +115,7 @@ $('go').onclick=async()=>{
   progress.hidden=false
   progress.max=tasks.length
   progress.value=0
-  say('Preparando arquivos…')
+  say('Baixando arquivos… Cada link pode levar até 60 segundos.')
   const files=Object.create(null)
   let total=0, index=0
   async function next(){
@@ -147,15 +149,16 @@ $('go').onclick=async()=>{
       }catch(err){
         total-=size
         reader?.cancel().catch(()=>{})
-        r.status.textContent=typeof err==='string'?err:'Abrir pelo link'
+        r.status.textContent=typeof err==='string'?err:err.name==='TimeoutError'?'Tempo esgotado':'Falha de acesso'
       }
       progress.value++
+      say(progress.value===tasks.length?'Montando ZIP…':progress.value+' de '+tasks.length+' processados. Aguardando os próximos arquivos…')
     }
   }
   try{
     await Promise.all([next(),next(),next()])
     const n=Object.keys(files).length
-    if(!n) return say('Nenhum arquivo baixado. Use os links da lista para abrir os sites.')
+    if(!n) return say('Nenhum arquivo baixado. Abra um link da lista para conferir se ele exige login ou se o site impede o download automático.')
     const a=$('saveZip')
     a.href=URL.createObjectURL(new Blob([fflate.zipSync(files,{level:0})],{type:'application/zip'}))
     a.hidden=false

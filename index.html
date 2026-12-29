@@ -30,14 +30,14 @@
 <section hidden id="work">
 <h2 id="name"></h2><div class="bar"><select id="group" aria-label="Aba e coluna"></select><button id="reset" class="plain">Trocar planilha</button></div>
 <div class="bar"><label><input type="checkbox" id="all"> <span id="count"></span></label><button id="go">Baixar ZIP</button></div>
-<progress hidden id="progress"></progress><div id="list"></div>
+<progress hidden id="progress"></progress><div id="result"></div><div id="list"></div>
 <button class="plain" id="export">Salvar links selecionados em TXT</button>
 <p>Confira os endereços antes de baixar. Se um site bloquear o acesso, clique no link para abri-lo diretamente.</p>
 </section>
 <p id="status" role="status"></p>
-<div style="text-align:center"><a class="plain" id="saveZip" hidden download="lote.zip">Salvar lote.zip manualmente</a></div>
+<div id="manual" style="text-align:center;margin-bottom:16px"><a class="plain" id="saveZip" hidden download="lote.zip">Salvar lote.zip manualmente</a></div>
 <footer><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 1l7 3v6q0 5-7 9-7-4-7-9V4zM5 9l3 3 5-5"/></svg>Sua planilha é lida apenas neste dispositivo.</footer>
 </main>
 <dialog><h2>Como funciona?</h2><p>1. Selecione uma planilha com um link por célula. Na primeira vez, o navegador carrega o Python.</p><p>2. Escolha a aba e a coluna. Links repetidos aparecem uma única vez na coluna.</p><p>3. Confira os sites e clique em Baixar ZIP. Os pedidos vão diretamente aos sites dos arquivos, sem usar seu login.</p><p>Alguns sites impedem o acesso por outras páginas. Abra esses links individualmente. Para lotes acima de 150 MB, divida a seleção.</p><form method="dialog"><button>Entendi</button></form></dialog>
-<script src="vendor/fflate.js"></script><script src="app.js"></script>
+<script src="vendor/fflate.js"></script><script src="app.js?v=3"></script>
 </html>
